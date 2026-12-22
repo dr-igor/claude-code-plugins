@@ -1,10 +1,26 @@
 # Browsers under the Claude Code sandbox (macOS)
 
-Applies when a sandboxed Bash command starts Chromium or Chrome on macOS, whatever drives it: Playwright (library, Test, `playwright-cli`), Vitest browser mode, Puppeteer, WebdriverIO, or the binary itself. Package manager and bundler don't matter. Verified 2026-10-31: Claude Code 2.1.316 (sandbox-runtime 0.0.81), Playwright 1.64.1, Chrome Headless Shell 156. Firefox and WebKit untested.
+Applies when a sandboxed Bash command starts Chromium or Chrome on macOS, whatever drives it: Playwright (library, Test, `playwright-cli`), Vitest browser mode, Puppeteer, WebdriverIO, or the binary itself. Package manager and bundler don't matter. Verified 2026-10-31: Claude Code 2.1.316 (sandbox-runtime 0.0.81), Playwright 1.64.1, Chrome Headless Shell 156. Firefox and WebKit untested. The sandbox-only browser cache was checked on 2026-11-28 with Claude Code 2.1.332 and playwright-core 1.66.0-alpha-2026-11-18.
 
 ## Check first whether this still applies
 
-Run a Chromium binary sandboxed, with no workaround flags: `<chromium> --headless --dump-dom "data:text/html,<p>ok</p>"` (Playwright's builds live under `~/Library/Caches/ms-playwright/`). If it prints `<p>ok</p>`, the sandbox now permits Chromium and nothing below is needed.
+Run a Chromium binary sandboxed, with no workaround flags: `<chromium> --headless --dump-dom "data:text/html,<p>ok</p>"`. If it prints `<p>ok</p>`, the sandbox now permits Chromium and nothing below is needed. For where Playwright's builds are, see the next section.
+
+## Where the browsers live
+
+Check in a sandboxed call: `echo "browsers: $PLAYWRIGHT_BROWSERS_PATH"`.
+
+- **Set (sandbox-only browser cache).** Some setups export `PLAYWRIGHT_BROWSERS_PATH` for sandboxed commands only, for example from `~/.zshenv` when `SANDBOX_RUNTIME` is set. The default cache, `~/Library/Caches/ms-playwright/`, is then read-only to the sandbox. That keeps sandboxed commands from replacing binaries that unsandboxed browsers launch, such as Playwright MCP or a browser server.
+  - A sandboxed `playwright install` writes to `$PLAYWRIGHT_BROWSERS_PATH`.
+  - Playwright then finds browsers there without `executablePath`.
+  - Each Playwright version's browsers download once into it.
+  - Browsers in the default cache still launch from the sandbox when `executablePath` names them: that cache is read-only, not unreadable.
+- **Unset.** Browsers live in `~/Library/Caches/ms-playwright/`.
+
+Either way:
+
+- **Leave the default cache read-only.** Do not ask the user to add `~/Library/Caches/ms-playwright` to `sandbox.filesystem.allowWrite`.
+- **Unsandboxed browsers use the default cache.** Anything that runs outside the sandbox, like Option B's server, launches a browser from the default cache. It never launches one from `$PLAYWRIGHT_BROWSERS_PATH`: a sandbox-writable binary started outside the sandbox is a way out of it. If the default cache lacks the needed build, ask the user to install it from a terminal (`npx playwright install chromium` from the matching Playwright).
 
 ## Symptoms
 
@@ -38,7 +54,7 @@ Run a Chromium binary sandboxed, with no workaround flags: `<chromium> --headles
 Only the browser runs unsandboxed. The runner, bundler, test code and CLI clients stay sandboxed and connect over localhost. Normal multi-process Chromium, parallel pages, true rendering.
 
 1. **Server.** Playwright's hidden command `playwright launch-server --browser chromium --config <file.json>` passes the JSON to `browserType.launchServer()` and prints `ws://127.0.0.1:<port>/<random>`. In the JSON set `"host": "127.0.0.1"` and `"chromiumSandbox": true` (Playwright defaults it to `false`); leave `wsPath` unset so it stays random. Run it from the project's own Playwright through the project's package manager (`npx`, `pnpm exec`, `yarn`, `bunx`).
-2. **Versions.** A client's Playwright major.minor must equal the server's. Tools that bundle their own `playwright-core`, like `playwright-cli`, need a server started from that bundled copy (`node <bundled playwright-core>/cli.js launch-server …`, with `executablePath` set to an installed Chromium).
+2. **Versions.** A client's Playwright major.minor must equal the server's. Tools that bundle their own `playwright-core`, like `playwright-cli`, need a server started from that bundled copy (`node <bundled playwright-core>/cli.js launch-server …`). Set `executablePath` to a Chromium in the default cache, `~/Library/Caches/ms-playwright/`, installed outside the sandbox. Never use one under `$PLAYWRIGHT_BROWSERS_PATH` (see [Where the browsers live](#where-the-browsers-live)).
 3. **Permissions, per project and intentional.** Ask the user to approve two entries in `.claude/settings.local.json`: the exact server command in `sandbox.excludedCommands`, and the same command as a `Bash(…)` rule in `permissions.allow`. Start it as a background task with no output redirect; a redirect keeps an excluded command sandboxed. If the first start prompts right after the settings edit, retry once: edits reach the session after a delay.
 4. **Endpoint handoff.** Put the printed endpoint in an environment variable in an ignored local file, and have the config connect only when it is set:
 
@@ -63,3 +79,4 @@ Default to A: nothing leaves the sandbox. Use B when rendering fidelity matters 
 - `allowMachLookup`: lookups only; the failing operation is registration.
 - `allowAllUnixSockets`: opens every Unix socket, including Claude Code's messaging socket. Use `allowUnixSockets` with the one directory.
 - Excluding the test runner command: runs all project code unsandboxed, and any redirect in the call keeps it sandboxed anyway.
+- Adding `~/Library/Caches/ms-playwright` to `allowWrite`: lets sandboxed commands replace binaries that unsandboxed browsers launch. Point `PLAYWRIGHT_BROWSERS_PATH` at a sandbox-only directory instead.
