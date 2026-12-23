@@ -1,0 +1,21 @@
+title: "Refunds stall in Finance: every refund over $500 waits for a manual approval"
+subtitle: "Refund request, lanes = who acts · columns = step"
+flow: right
+rows: {axis: ACTOR, items: [Customer, Support, Finance, Payments], sub: {Finance: "2 approvers"}}
+cols: {axis: STEP, items: ["01", "02", "03", "04", "05"]}
+focus: [approve]
+legend: {"->": "hands off to", focus: "bottleneck: median 2.5 days", "..>": "notifies"}
+nodes:
+  req:     {row: Customer, col: "01", title: Request refund, sub: web form}
+  triage:  {row: Support, col: "02", title: Triage ticket, sub: Zendesk, badge: "4 h"}
+  small:   {row: Support, col: "03", title: Auto-approve ≤ $500, tag: rule}
+  approve: {row: Finance, col: "03", title: Manual approval, badge: "2.5 d", note: "Two approvers; no SLA; batch reviewed on Tue/Thu"}
+  issue:   {row: Payments, col: "04", title: Issue refund, sub: Stripe API, badge: "1 min"}
+  done:    {row: Customer, col: "05", title: Refund received, sub: email + card}
+edges:
+  - "req -> triage"
+  - "triage -> small : ≤ $500"
+  - "triage -> approve : > $500"
+  - "small, approve -> issue"
+  - "issue -> done"
+  - "issue ..> triage : closes ticket"

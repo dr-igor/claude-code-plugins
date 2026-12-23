@@ -1,0 +1,6 @@
+title: "The worker is the only writer"
+cols: [WEB, WORKER, DATA]
+nodes:
+  api: {col: WEB, title: API}
+  job: {col: WORKER, title: Job runner, after: api}
+  db:  {col: DATA, title: Postgres, after: job}

@@ -1,0 +1,25 @@
+title: "Twelve built-in statuses, plus any you declare"
+subtitle: "Six for workflow, six for before and after; orange stays reserved for focus"
+flow: right
+fit: content
+pips_max: 5
+rows: [WORKFLOW, DELTA, CUSTOM]
+cols: ["1", "2", "3", "4", "5", "6"]
+statuses:
+  frozen: {color: blue, label: frozen, dashed: true, dim: true}
+  live: {color: "#e879f9", label: live}
+nodes:
+  todo:       {row: WORKFLOW, col: 1, title: todo, status: todo}
+  progress:   {row: WORKFLOW, col: 2, title: progress, status: progress}
+  review:     {row: WORKFLOW, col: 3, title: review, status: review}
+  blocked:    {row: WORKFLOW, col: 4, title: blocked, status: blocked}
+  done:       {row: WORKFLOW, col: 5, title: done, status: done}
+  discovered: {row: WORKFLOW, col: 6, title: discovered, status: discovered}
+  same:       {row: DELTA, col: 1, title: same, status: same}
+  added:      {row: DELTA, col: 2, title: added, status: added}
+  modified:   {row: DELTA, col: 3, title: modified, status: modified}
+  removed:    {row: DELTA, col: 4, title: removed, status: removed}
+  moved:      {row: DELTA, col: 5, title: moved, status: moved}
+  ghost:      {row: DELTA, col: 6, title: ghost, status: ghost}
+  frozen:     {row: CUSTOM, col: 1, title: frozen, status: frozen, pips: 4}
+  live:       {row: CUSTOM, col: 2, title: live, status: live, pips: 2}

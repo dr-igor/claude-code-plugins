@@ -1,0 +1,7 @@
+type: er
+title: "An order always has a customer"
+place:
+  Customer: at 0 0
+  Order:    right-of Customer 14, top
+body: |
+  Customer ||--o{ Order : places

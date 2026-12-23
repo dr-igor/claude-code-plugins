@@ -1,0 +1,20 @@
+title: "Only one path pages a human: a failed canary after the automatic rollback"
+subtitle: "Deploy decision flow · rows = stage"
+rows: auto
+cols: [AUTOMATIC, HUMAN]
+focus: [page]
+legend: {"->": "then", focus: "the only page"}
+nodes:
+  merge:  {col: AUTOMATIC, title: Merge to main}
+  tests:  {col: AUTOMATIC, title: Tests pass?, tag: decision, after: merge}
+  fix:    {col: HUMAN, title: Author fixes, sub: no page}
+  canary: {col: AUTOMATIC, title: Canary healthy?, tag: decision}
+  roll:   {col: AUTOMATIC, title: Roll back, sub: automatic}
+  ship:   {col: AUTOMATIC, title: Full rollout}
+  page:   {col: HUMAN, title: Page on-call}
+edges:
+  - "tests -> canary : yes"
+  - "tests -> fix : no"
+  - "canary -> ship : yes"
+  - "canary -> roll : no"
+  - "roll => page"

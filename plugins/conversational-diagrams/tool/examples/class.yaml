@@ -1,0 +1,44 @@
+type: class
+place:
+  PaymentService: at 0 0
+  PaymentMethod:  right-of PaymentService 12, top
+  Card:           below PaymentMethod 8, left
+  BankTransfer:   right-of Card 4, top
+  Order:          below PaymentService 8, left
+  OrderLine:      below Order 10, left
+exits:
+  "PaymentService>Order": bottom top
+title: "PaymentService depends only on the PaymentMethod interface; Card and BankTransfer plug in"
+subtitle: "Payment domain"
+focus: [PaymentMethod]
+legend: {focus: "the seam: new methods implement this"}
+body: |
+  class PaymentService {
+    +charge(order: Order) Receipt
+  }
+  class PaymentMethod {
+    <<interface>>
+    +authorize(amount: Money) AuthResult
+    +capture(ref: String) void
+  }
+  class Card {
+    -number: String
+    -expiry: Date
+  }
+  class BankTransfer {
+    -iban: String
+    -accountHolder: String
+  }
+  class Order {
+    -id: String
+    -total: Money
+  }
+  class OrderLine {
+    -sku: String
+    -qty: Int
+  }
+  PaymentService ..> PaymentMethod : uses
+  PaymentMethod <|.. Card
+  PaymentMethod <|.. BankTransfer
+  Order "1" *-- "1..*" OrderLine
+  PaymentService --> Order : charges

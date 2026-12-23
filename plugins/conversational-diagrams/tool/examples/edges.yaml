@@ -1,0 +1,24 @@
+title: "Three edge kinds, and any of them can carry a label or a status"
+subtitle: "Each row is one way to write an edge"
+flow: right
+rows: [SOLID, DASHED, FOCUS, FAN, OBJECT]
+cols: [FROM, TO]
+legend: {"->": "a -> b", "..>": "a ..> b", "=>": "a => b"}
+nodes:
+  a1: {row: SOLID, col: FROM, title: "a -> b"}
+  b1: {row: SOLID, col: TO, title: main relation}
+  a2: {row: DASHED, col: FROM, title: "a ..> b"}
+  b2: {row: DASHED, col: TO, title: secondary relation}
+  a3: {row: FOCUS, col: FROM, title: "a => b"}
+  b3: {row: FOCUS, col: TO, title: accented}
+  a4: {row: FAN, col: FROM, title: "a -> b, c"}
+  b4: {row: FAN, col: TO, title: first target}
+  c4: {row: FAN, col: TO, title: second target}
+  a5: {row: OBJECT, col: FROM, title: "{from, to, ...}"}
+  b5: {row: OBJECT, col: TO, title: same thing as a map}
+edges:
+  - "a1 -> b1 : label"
+  - "a2 ..> b2"
+  - "a3 => b3"
+  - "a4 -> b4, c4 : added [added]"
+  - {from: a5, to: b5, kind: dashed, label: modified, status: modified}

@@ -1,0 +1,56 @@
+cli := "node src/cli/main.ts"
+
+default:
+    @just --list
+
+[doc("install dependencies")]
+install:
+    npm ci
+
+[doc("render specs to SVG next to each spec")]
+render +specs:
+    {{cli}} render {{specs}}
+
+[doc("validate specs without writing SVGs")]
+check +specs:
+    {{cli}} check {{specs}}
+
+[doc("live-reload preview of a folder or one spec, in a browser tab")]
+watch path="examples" port="4517":
+    {{cli}} watch {{path}} --port {{port}} --open
+
+[doc("check specs and show their folder in the live preview")]
+show +specs:
+    {{cli}} show {{specs}}
+
+[doc("render every example")]
+examples:
+    {{cli}} render examples/*.yaml
+
+[doc("interactive reference: every spec type, with a live editor")]
+playground:
+    npx vite --open
+
+[doc("build the playground to one HTML file, out/playground/index.html")]
+playground-build:
+    npx vite build
+
+[doc("rebuild the bundled CLI that the skill runs; commit the result")]
+bundle:
+    npm run build
+    cp node_modules/yaml/LICENSE ../skills/conversational-diagrams/scripts/LICENSE-yaml.txt
+
+[doc("zip the skill for upload to Claude desktop, out/conversational-diagrams.zip")]
+skill-zip: bundle
+    mkdir -p out && rm -f out/conversational-diagrams.zip
+    cd ../skills && zip -qr ../tool/out/conversational-diagrams.zip conversational-diagrams
+
+test:
+    npm test
+
+type-check:
+    npm run type-check
+
+[doc("regenerate src/core/fonts.ts from installed Inter and JetBrains Mono files")]
+fonts inter="/usr/share/fonts/opentype/inter" mono="/usr/share/fonts/truetype/jetbrains-mono":
+    node scripts/font-tables.ts {{inter}} {{mono}}

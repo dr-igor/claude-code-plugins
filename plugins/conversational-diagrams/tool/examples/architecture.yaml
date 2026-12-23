@@ -1,0 +1,24 @@
+title: "One gateway fronts all three products, and it has no failover"
+subtitle: "Current state · rows = layer · columns = product"
+rows: {axis: LAYER, items: [CLIENT, EDGE, SERVICE, DATA, PLATFORM]}
+cols: {axis: PRODUCT, items: [BOOKING, BILLING, REPORTS]}
+focus: [gw]
+legend: {focus: "single point of failure", "->": "calls"}
+nodes:
+  app:     {row: CLIENT, col: BOOKING, title: Patient app, sub: React Native}
+  admin:   {row: CLIENT, col: REPORTS, title: Admin console, sub: Svelte}
+  gw:      {row: EDGE, band: true, title: API gateway, sub: "Envoy · one region", risk: true, note: "No failover: an outage here takes down all three products"}
+  book:    {row: SERVICE, col: BOOKING, title: Booking svc, sub: Go}
+  bill:    {row: SERVICE, col: BILLING, title: Billing svc, sub: Go}
+  rep:     {row: SERVICE, col: REPORTS, title: Report builder, sub: Python}
+  bookdb:  {row: DATA, col: BOOKING, title: bookings, sub: Postgres}
+  stripe:  {row: DATA, col: BILLING, title: Stripe, tag: EXT, sub: hosted}
+  billdb:  {row: DATA, col: BILLING, title: invoices, sub: Postgres}
+  wh:      {row: DATA, col: REPORTS, title: warehouse, sub: DuckDB}
+  otel:    {row: PLATFORM, band: true, title: Telemetry, sub: "OpenTelemetry · every service reports here"}
+edges:
+  - "app, admin -> gw"
+  - "gw -> book, bill, rep"
+  - "book -> bookdb"
+  - "bill -> billdb, stripe"
+  - "rep -> wh"

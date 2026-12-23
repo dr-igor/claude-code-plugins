@@ -1,0 +1,19 @@
+title: "The first release covers the whole journey thinly; refunds and saved cards wait"
+subtitle: "Checkout story map · columns = user activity · rows = release slice"
+cols: {axis: ACTIVITY, items: [BROWSE, CART, PAY, TRACK]}
+rows: {axis: RELEASE, items: [R1, R2, LATER]}
+statuses:
+  r1: {color: green, label: "in release 1"}
+  r2: {color: blue, label: "in release 2"}
+  later: {color: gray, label: "not scheduled", dashed: true, dim: true}
+nodes:
+  b1: {col: BROWSE, row: R1, title: List products, status: r1}
+  b2: {col: BROWSE, row: R2, title: Filter by size, status: r2}
+  b3: {col: BROWSE, row: LATER, title: Recommendations, status: later}
+  c1: {col: CART, row: R1, title: Add and remove, status: r1}
+  c2: {col: CART, row: R2, title: Promo codes, status: r2}
+  p1: {col: PAY, row: R1, title: Pay by card, status: r1}
+  p2: {col: PAY, row: R2, title: Apple Pay, status: r2}
+  p3: {col: PAY, row: LATER, title: Saved cards, status: later}
+  t1: {col: TRACK, row: R1, title: Order email, status: r1}
+  t2: {col: TRACK, row: LATER, title: Self-serve refunds, status: later}

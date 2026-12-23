@@ -168,6 +168,17 @@ A mod (a TypeScript hooks module, not a settings hook) that explains each permis
 
 **Best for**: Tracking down unexpected permission prompts
 
+### Conversational Diagrams (`conversational-diagrams`)
+
+A skill with a bundled renderer that lets Claude draw diagrams as part of ordinary answers:
+
+- Claude writes a short YAML spec in `diagrams/`; the renderer does layout, routing, color, legend and lint, and writes an SVG next to it
+- Types: grid (dependencies, deltas, architecture, swimlanes, flowcharts, kanban), sequence, state, ER, class, database schema and Gantt
+- Rendering runs inside the sandbox with no install step; the live preview and playground are started by hand
+- Source, tests and playground are in `tool/`; see the [plugin README](plugins/conversational-diagrams/README.md)
+
+**Best for**: Explaining structure, order, ownership or change in conversation. Requires Node 20+
+
 ## Installation
 
 ### 1. Add this marketplace to Claude Code

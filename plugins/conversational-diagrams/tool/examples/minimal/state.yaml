@@ -1,0 +1,10 @@
+type: state
+title: "A closed ticket can be reopened"
+place:
+  start:  at 0 0
+  Open:   right-of start 6, center
+  Closed: right-of Open 14, center
+body: |
+  [*] --> Open
+  Open --> Closed : resolve
+  Closed --> Open : reopen

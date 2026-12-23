@@ -1,0 +1,40 @@
+type: er
+place:
+  Author:     at 0 0
+  Article:    right-of Author 18, top
+  Tag:        right-of Article 18, top
+  ArticleTag: below Tag 12, left
+title: "Tags are many-to-many through ArticleTag; Article is the only table with a status"
+subtitle: "Blog content model"
+focus: [Article]
+legend: {focus: "table this change touches"}
+evidence: [Article.status]
+tags: {Article: aggregate root}
+notes:
+  - "ArticleTag has no surrogate key; (article_id, tag_id) is the primary key."
+body: |
+  Author ||--o{ Article : writes
+  Article ||--o{ ArticleTag : tagged
+  Tag ||--o{ ArticleTag : labels
+  Author {
+    uuid id PK
+    text handle
+    text name
+  }
+  Article {
+    uuid id PK
+    text title
+    text slug UK
+    timestamp published_at
+    uuid author_id FK
+    enum status
+  }
+  Tag {
+    uuid id PK
+    text slug UK
+    text name
+  }
+  ArticleTag {
+    uuid article_id FK
+    uuid tag_id FK
+  }

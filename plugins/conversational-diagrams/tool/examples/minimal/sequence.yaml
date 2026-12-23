@@ -1,0 +1,5 @@
+type: sequence
+title: "The cache answers first"
+body: |
+  App->>Cache: GET user:42
+  Cache-->>App: hit

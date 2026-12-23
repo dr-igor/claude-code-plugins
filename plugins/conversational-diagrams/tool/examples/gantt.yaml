@@ -1,0 +1,16 @@
+type: gantt
+title: "Design review is the gate: development can't finish until it clears on May 31"
+subtitle: "Product launch plan, April–June"
+legend: {crit: "gate"}
+body: |
+  section Discovery
+  Market research   :done, a1, 2026-04-01, 2026-04-15
+  User interviews   :done, a2, 2026-04-08, 2026-04-23
+  section Design
+  Wireframes        :done, b1, 2026-04-23, 2026-05-08
+  Prototype         :active, b2, 2026-05-01, 2026-05-23
+  Design review     :crit, b3, 2026-05-23, 2026-05-31
+  section Launch
+  Development       :c1, 2026-05-16, 2026-06-15
+  Beta testing      :c2, 2026-06-08, 2026-06-23
+  b3 => c1 : must clear first

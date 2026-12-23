@@ -1,0 +1,22 @@
+type: schema
+title: "Deleting an order deletes its line items; customers and invoiced orders can't be deleted"
+subtitle: "Orders subsystem · Postgres"
+place:
+  customers:        at 0 0
+  orders:           right-of customers 22, top
+  order_items:      below orders 12, left
+  products:         right-of orders 22, top
+  billing.invoices: below products 8, left
+tables:
+  customers: [id uuid PK, email text UQ NN, name text NN, created_at timestamptz NN]
+  orders: [id uuid PK, customer_id uuid FK NN, status order_status NN, total numeric(12,2) NN, placed_at timestamptz]
+  order_items: [id uuid PK, order_id uuid FK NN, product_id uuid FK NN, qty int NN, unit_price numeric(12,2) NN]
+  products: [id uuid PK, sku text UQ NN, name text NN, price numeric(12,2) NN]
+  billing.invoices: [id uuid PK, order_id uuid FK UQ NN, issued_at timestamptz NN, amount numeric(12,2) NN]
+indexes:
+  orders: [idx_orders_customer_id]
+fks:
+  - orders.customer_id -> customers.id : ON DELETE RESTRICT
+  - order_items.order_id -> orders.id : ON DELETE CASCADE
+  - order_items.product_id -> products.id : ON DELETE RESTRICT
+  - billing.invoices.order_id -> orders.id : ON DELETE RESTRICT

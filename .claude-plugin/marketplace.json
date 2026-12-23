@@ -125,6 +125,13 @@
       "version": "0.2.0",
       "source": "./plugins/prompt-why",
       "category": "development"
+    },
+    {
+      "name": "conversational-diagrams",
+      "description": "Quick, legible diagrams in everyday conversation: Claude writes a short YAML spec, and a bundled renderer lays it out, routes it, lints it, and writes an SVG",
+      "version": "0.7.0",
+      "source": "./plugins/conversational-diagrams",
+      "category": "productivity"
     }
   ]
 }

@@ -1,0 +1,6 @@
+type: gantt
+title: "Testing starts before the build ends"
+body: |
+  section Release
+  Build :a1, 2026-03-02, 10d
+  Test  :a2, 2026-03-09, 8d

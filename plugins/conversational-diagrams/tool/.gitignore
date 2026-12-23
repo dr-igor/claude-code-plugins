@@ -1,0 +1,6 @@
+node_modules/
+out/
+*.svg
+!docs/*.svg
+.scratch/
+scratch/

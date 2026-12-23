@@ -1,0 +1,13 @@
+type: class
+title: "Both exporters share one interface"
+place:
+  Exporter:        at 0 0
+  CsvExporter:     below Exporter 8, left
+  ParquetExporter: right-of CsvExporter 4, top
+body: |
+  class Exporter {
+    <<interface>>
+    +write(rows) void
+  }
+  Exporter <|.. CsvExporter
+  Exporter <|.. ParquetExporter

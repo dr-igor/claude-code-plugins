@@ -1,0 +1,24 @@
+type: state
+title: "A failed payment can still be saved: retry returns the order to pending until the third attempt"
+subtitle: "Order lifecycle"
+place:
+  start:     at 0 0
+  Draft:     right-of start 6, center
+  Pending:   right-of Draft 11, center
+  Paid:      right-of Pending 13, center
+  Shipped:   right-of Paid 14, center
+  end:       right-of Shipped 6, center
+  Retry:     below Pending 12, left
+  Cancelled: right-of Retry 13, center Retry
+focus: [Pending, Retry]
+legend: {focus: "the recovery loop"}
+body: |
+  [*] --> Draft
+  Draft --> Pending : submit
+  Pending --> Paid : charge ok
+  Pending --> Retry : charge fails
+  Retry --> Pending : attempts < 3
+  Retry --> Cancelled : attempts = 3
+  Paid --> Shipped : pick + pack
+  Shipped --> [*]
+  Cancelled --> [*]

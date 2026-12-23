@@ -1,0 +1,10 @@
+type: schema
+title: "Deleting a user deletes their sessions"
+place:
+  users:    at 0 0
+  sessions: right-of users 20, top
+tables:
+  users: [id uuid PK, email text UQ NN]
+  sessions: [id uuid PK, user_id uuid FK NN]
+fks:
+  - sessions.user_id -> users.id : ON DELETE CASCADE

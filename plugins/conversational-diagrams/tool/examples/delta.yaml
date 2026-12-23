@@ -1,0 +1,40 @@
+title: "Payments leaves the monolith; Notifier switches from polling to events"
+subtitle: "Architecture delta, before → after in one view · rows = layer · columns = owning domain"
+rows: {axis: LAYER, items: [CLIENT, EDGE, SERVICE, ASYNC, DATA]}
+cols: {axis: DOMAIN, items: [IDENTITY, ORDERS, PAYMENTS, NOTIFY], sub: {IDENTITY: "@core", ORDERS: "@shop", PAYMENTS: "@pay", NOTIFY: "@growth"}}
+legend: {notes: changes, risk: "migration or auth-path risk", "..>": "moved to"}
+nodes:
+  web:      {row: CLIENT, col: ORDERS, title: Web app, sub: React, status: same}
+  mob:      {row: CLIENT, col: PAYMENTS, title: Mobile app, sub: Swift, status: same}
+  authp:    {row: EDGE, col: IDENTITY, title: Auth proxy, sub: nginx + lua, status: removed, note: "Auth moves into the gateway; proxy retired"}
+  gw:       {row: EDGE, col: ORDERS, span: 2, title: API gateway, sub: Envoy, status: modified, risk: true, note: "Verifies JWTs itself; adds /v2/payments routes"}
+  idsvc:    {row: SERVICE, col: IDENTITY, title: Identity svc, sub: Go, status: same}
+  mono:     {row: SERVICE, col: ORDERS, title: Orders monolith, sub: Rails, status: modified, note: "Payments code removed (about -14k LOC)"}
+  fraud0:   {row: SERVICE, col: ORDERS, title: Fraud scorer, sub: "was: Rails module", status: ghost}
+  fraud:    {row: SERVICE, col: PAYMENTS, title: Fraud scorer, sub: Go library, status: moved, note: "Moves from the monolith into Payments svc"}
+  pay:      {row: SERVICE, col: PAYMENTS, title: Payments svc, sub: Go, status: added, note: "New service owns charges, refunds, payouts"}
+  notif:    {row: SERVICE, col: NOTIFY, title: Notifier, sub: Node, status: modified, note: "Consumes events instead of polling"}
+  bus:      {row: ASYNC, col: ORDERS, span: 2, title: Event bus, sub: "Kafka · order.* payment.*", status: added, note: "Orders and Payments publish domain events"}
+  poll:     {row: ASYNC, col: NOTIFY, title: Cron poller, sub: every 60 s, status: removed, note: "Polling retired; events replace it"}
+  usersdb:  {row: DATA, col: IDENTITY, title: users, sub: Postgres, status: same}
+  ordersdb: {row: DATA, col: ORDERS, title: orders, sub: Postgres, status: modified, risk: true, note: "Payment tables move out; dual-write during backfill"}
+  paydb:    {row: DATA, col: PAYMENTS, title: payments, sub: Postgres, status: added, risk: true, note: "New database, backfilled from orders"}
+  cache:    {row: DATA, col: NOTIFY, title: templates, sub: Redis, status: same}
+edges:
+  - "web, mob -> authp [removed]"
+  - "authp -> gw, idsvc [removed]"
+  - "web, mob -> gw [added]"
+  - "gw -> idsvc : JWKS [added]"
+  - "gw -> mono [same]"
+  - "gw -> pay [added]"
+  - "mono -> fraud0 [removed]"
+  - "fraud0 ..> fraud [moved]"
+  - "pay -> fraud [added]"
+  - "idsvc -> usersdb [same]"
+  - "mono -> ordersdb [same]"
+  - "pay -> paydb [added]"
+  - "mono -> bus : order.* [added]"
+  - "pay -> bus : payment.* [added]"
+  - "bus -> notif [added]"
+  - "poll -> ordersdb, notif [removed]"
+  - "notif -> cache [same]"

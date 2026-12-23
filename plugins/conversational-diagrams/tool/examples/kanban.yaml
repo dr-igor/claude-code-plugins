@@ -1,0 +1,15 @@
+title: "Review is the bottleneck: three cards wait there and nobody owns the oldest"
+subtitle: "Sprint 14 board · columns = workflow stage · top row = first to pull"
+cols: {axis: STAGE, items: [BACKLOG, DOING, REVIEW, DONE], sub: {BACKLOG: "2", DOING: "2 of 3", REVIEW: "3 of 2", DONE: "1"}}
+rows: ["1", "2", "3"]
+focus: [K7]
+legend: {focus: "waiting longest", pips: "size (1–3)"}
+nodes:
+  K1: {col: BACKLOG, row: 1, title: Export to CSV, status: todo, pips: 1}
+  K2: {col: BACKLOG, row: 2, title: Audit log, status: todo, pips: 3}
+  K4: {col: DOING, row: 1, title: Search filters, status: progress, owner: AK, pips: 2, badge: "2 d"}
+  K5: {col: DOING, row: 2, title: Bulk edit, status: progress, owner: BM, pips: 3, badge: "4 d"}
+  K7: {col: REVIEW, row: 1, title: Role permissions, status: review, owner: null, pips: 3, badge: "9 d"}
+  K6: {col: REVIEW, row: 2, title: Saved views, status: review, owner: CR, pips: 2, badge: "3 d"}
+  K8: {col: REVIEW, row: 3, title: Date picker, status: review, owner: DL, pips: 1, badge: "1 d"}
+  K9: {col: DONE, row: 1, title: Dark theme, status: done, owner: AK, pips: 2}

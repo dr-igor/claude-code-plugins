@@ -1,0 +1,30 @@
+title: "The long pole is the ledger: reconcile (blocked) needs the backfill and an unplanned FX fix"
+subtitle: "Payments v2 · 20 tickets · rows = earliest build step · columns = epic (organization only)"
+cols: {axis: EPIC, items: [SCHEMA, LEDGER, API, WEB, OPS]}
+rows: {axis: STEP, items: auto}
+focus: critical
+legend: {"->": "A must finish before B", "..>": "found while working on", focus: "longest remaining path (estimate pts, done = 0)"}
+nodes:
+  S1: {col: SCHEMA, title: Add v2 tables, status: done, owner: AK, pips: 2}
+  S2: {col: SCHEMA, title: Dual-write trigger, status: done, owner: AK, pips: 2, after: S1}
+  S3: {col: SCHEMA, title: Drop v1 columns, status: todo, owner: AK, pips: 1, after: [L4, A4]}
+  L1: {col: LEDGER, title: Ledger event model, status: done, owner: BM, pips: 3}
+  L2: {col: LEDGER, title: Backfill job, status: progress, owner: BM, pips: 3, after: [S2, L1]}
+  L5: {col: LEDGER, title: FX rounding drift, status: discovered, owner: null, pips: 3}
+  L3: {col: LEDGER, title: Reconcile v1/v2, status: blocked, owner: BM, pips: 3, after: [L2, L5]}
+  L4: {col: LEDGER, title: Cutover flag, status: todo, owner: null, pips: 1, after: [L3, A3, W3, O3, O4]}
+  A1: {col: API, title: v2 read endpoints, status: done, owner: CR, pips: 2, after: S1}
+  A2: {col: API, title: v2 write endpoints, status: review, owner: CR, pips: 2, after: [S2, A1]}
+  A5: {col: API, title: Webhook retry storm, status: discovered, owner: null, pips: 1}
+  A3: {col: API, title: Idempotency keys, status: progress, owner: DL, pips: 2, after: [A2, A5]}
+  A4: {col: API, title: Retire v1 routes, status: todo, owner: CR, pips: 1, after: L4}
+  W1: {col: WEB, title: Checkout on v2, status: progress, owner: EF, pips: 2, after: A1}
+  W2: {col: WEB, title: Refund flow, status: todo, owner: EF, pips: 2, after: [A2, W1]}
+  W3: {col: WEB, title: Flagged UI path, status: todo, owner: null, pips: 1, after: W2}
+  O1: {col: OPS, title: v2 dashboards, status: done, owner: DL, pips: 1, after: S1}
+  O2: {col: OPS, title: Ledger drift alert, status: review, owner: DL, pips: 1, after: [O1, L1]}
+  O3: {col: OPS, title: Runbook + rollback, status: todo, owner: DL, pips: 2, after: O2}
+  O4: {col: OPS, title: Load test writes, status: blocked, owner: DL, pips: 1, after: A3}
+edges:
+  - "L2 ..> L5 [discovered]"
+  - "A2 ..> A5 [discovered]"

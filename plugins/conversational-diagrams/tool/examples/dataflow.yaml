@@ -1,0 +1,23 @@
+title: "DNA and RNA meet in one Parquet table, so its schema is the contract"
+subtitle: "Sequencing pipeline · columns = stage · chips = file format in and out"
+flow: right
+cols: {axis: STAGE, items: [INGEST, ALIGN, CALL, PUBLISH]}
+rows: {axis: TRACK, items: [DNA, RNA, QC], sub: {DNA: germline, RNA: expression}}
+focus: [table]
+legend: {"->": "feeds", focus: "shared contract", "..>": "metrics only"}
+nodes:
+  dna:   {col: INGEST, row: DNA, title: Demultiplex DNA, chips: [bcl, fastq]}
+  rna:   {col: INGEST, row: RNA, title: Demultiplex RNA, chips: [bcl, fastq]}
+  bwa:   {col: ALIGN, row: DNA, title: Align with bwa-mem2, chips: [fastq, bam]}
+  star:  {col: ALIGN, row: RNA, title: Align with STAR, chips: [fastq, bam]}
+  call:  {col: CALL, row: DNA, title: Call variants, chips: [bam, vcf]}
+  quant: {col: CALL, row: RNA, title: Count transcripts, chips: [bam, tsv]}
+  table: {col: PUBLISH, row: DNA, span: 2, title: Results table, chips: [null, parquet]}
+  qc:    {col: CALL, row: QC, title: QC report, sub: MultiQC}
+edges:
+  - "dna -> bwa"
+  - "bwa -> call"
+  - "rna -> star"
+  - "star -> quant"
+  - "call, quant -> table"
+  - "bwa, star ..> qc"
