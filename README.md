@@ -179,6 +179,22 @@ A skill with a bundled renderer that lets Claude draw diagrams as part of ordina
 
 **Best for**: Explaining structure, order, ownership or change in conversation. Requires Node 20+
 
+### Inline Images (`inline-images`)
+
+A mod (a TypeScript hooks module, plus one settings hook that runs after compactions) that draws the images in Claude's responses as pictures in Ghostty, kitty, and other terminals Claude Code can draw images in. Elsewhere, the image's description and path are shown.
+
+- Syntax: `![alt](path "title")`, `![alt](<path with spaces>)`, `![alt][ref]`, `![ref][]`, `![ref]`, and linked images `[![alt](path)](url)`; fenced blocks, code spans, and escaped `\![` are left alone. HTML `<img>` tags are not drawn
+- Placement: an image on a line of its own is drawn in its place; one inside a sentence, list item, or table is drawn after that block, which keeps its text
+- Sources: relative, absolute, `~/`, and `file://` paths, and base64 `data:` URLs
+- Formats: PNG, JPEG, GIF (first frame), and BMP, up to 32 MB. WebP and SVG are not decoded, and JPEG orientation tags are ignored. Claude Code accepts 2 MiB of image data per message, so larger images are scaled down
+- Web images are **not** downloaded by default: a URL Claude writes can carry data to whoever runs the host, so a prompt injection could use an image to leak it. List the hosts you trust in `webImageHosts` (`example.com`, `*.example.com`, or `*`); only `https` is used, and every redirect must also lead to a listed host
+- `maxRows` caps the height (24 rows by default)
+- Claude is told that its images are drawn, and in which formats, when a terminal session starts, when the plugin is reloaded or enabled, and after `/clear`, `/resume`, and every compaction
+
+`hooks/decoder.wasm` is built from `decoder/decoder.c` and the public-domain [stb](https://github.com/nothings/stb) libraries by `decoder/build.sh` (Debian packages: `clang lld wasi-libc libclang-rt-dev-wasm32 libstb-dev`). It imports nothing, so it can reach only the bytes it is handed. Run the tests with `claude plugin test plugins/inline-images`.
+
+**Best for**: Seeing charts, screenshots, and diagrams in the response that mentions them
+
 ## Installation
 
 ### 1. Add this marketplace to Claude Code

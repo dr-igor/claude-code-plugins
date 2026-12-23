@@ -132,6 +132,13 @@
       "version": "0.7.0",
       "source": "./plugins/conversational-diagrams",
       "category": "productivity"
+    },
+    {
+      "name": "inline-images",
+      "description": "Draws the images Claude embeds with Markdown image syntax as pictures in the terminal (kitty graphics protocol: Ghostty, kitty), in place in the response",
+      "version": "0.1.0",
+      "source": "./plugins/inline-images",
+      "category": "development"
     }
   ]
 }

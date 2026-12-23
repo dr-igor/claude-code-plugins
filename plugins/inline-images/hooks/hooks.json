@@ -1,0 +1,18 @@
+{
+  "description": "Draws Markdown images in responses, and repeats the note that tells Claude so after each compaction",
+  "modules": ["./register.tsx"],
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '%s' \"$INLINE_IMAGES_NOTE\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "inline-images",
+  "description": "Draws the images Claude embeds with Markdown image syntax as pictures in the terminal (kitty graphics protocol: Ghostty, kitty), in place in the response",
+  "version": "0.1.0",
+  "author": {
+    "name": "Igor Petrik"
+  },
+  "userConfig": {
+    "maxRows": {
+      "type": "number",
+      "title": "Maximum image height",
+      "description": "The tallest an image is drawn, in terminal rows (1 to 255)",
+      "default": 24,
+      "min": 1,
+      "max": 255
+    },
+    "webImageHosts": {
+      "type": "string",
+      "title": "Hosts to load web images from",
+      "description": "Hosts whose https images are downloaded and drawn, such as example.com, *.example.com, or * for any. Empty downloads nothing: a URL Claude writes can carry data to whoever runs the host",
+      "multiple": true,
+      "default": []
+    }
+  }
+}
