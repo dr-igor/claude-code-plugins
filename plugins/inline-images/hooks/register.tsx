@@ -9,15 +9,15 @@ import { findImages, layOut } from './passages'
 import type { ImageReference, Passage } from './passages'
 
 const GUTTER_COLUMNS = 2
-const DEFAULT_VIEWPORT_COLUMNS = 80
-const DEFAULT_MAX_ROWS = 24
+const PROMPT_AREA_ROWS = 8
+const DEFAULT_VIEWPORT = { columns: 80, rows: 32 }
 const DEFAULT_CELL: CellSize = { width: 8, height: 16 }
 
 export const register: Register = (on, options) => {
   const hosts = webImageHosts(options)
   const note = noteToClaude(hosts)
   const gallery = createGallery({ webImageHosts: hosts })
-  const maxRows = typeof options.maxRows === 'number' ? options.maxRows : DEFAULT_MAX_ROWS
+  const maxRows = typeof options.maxRows === 'number' ? options.maxRows : undefined
 
   on('session.start', async ($, e, next) => {
     const started = await next(e)
@@ -53,9 +53,10 @@ export const register: Register = (on, options) => {
     if (pictures.size === 0) return next(e)
 
     const { value: cell = DEFAULT_CELL } = await $.state.get({ plugin: 'engine', key: 'cellPixels' })
+    const viewport = e.viewport ?? DEFAULT_VIEWPORT
     const limits = {
-      columns: (e.viewport?.columns ?? DEFAULT_VIEWPORT_COLUMNS) - 2 * GUTTER_COLUMNS,
-      rows: maxRows,
+      columns: viewport.columns - 2 * GUTTER_COLUMNS,
+      rows: maxRows ?? viewport.rows - PROMPT_AREA_ROWS,
     }
     const { Box, Image } = $.ui.resolve(e)
     const passages = openWithText(layOut(e.props.text, source => pictures.has(source)))

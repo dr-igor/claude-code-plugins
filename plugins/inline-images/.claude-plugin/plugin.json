@@ -1,7 +1,7 @@
 {
   "name": "inline-images",
   "description": "Draws the images Claude embeds with Markdown image syntax as pictures in the terminal (kitty graphics protocol: Ghostty, kitty), in place in the response",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": {
     "name": "Igor Petrik"
   },
@@ -9,8 +9,7 @@
     "maxRows": {
       "type": "number",
       "title": "Maximum image height",
-      "description": "The tallest an image is drawn, in terminal rows (1 to 255)",
-      "default": 24,
+      "description": "The tallest an image is drawn, in terminal rows (1 to 255). Unset, an image is as tall as fits on the screen above the prompt",
       "min": 1,
       "max": 255
     },

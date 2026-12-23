@@ -188,7 +188,7 @@ A mod (a TypeScript hooks module, plus one settings hook that runs after compact
 - Sources: relative, absolute, `~/`, and `file://` paths, and base64 `data:` URLs
 - Formats: PNG, JPEG, GIF (first frame), and BMP, up to 32 MB. WebP and SVG are not decoded, and JPEG orientation tags are ignored. Claude Code accepts 2 MiB of image data per message, so larger images are scaled down
 - Web images are **not** downloaded by default: a URL Claude writes can carry data to whoever runs the host, so a prompt injection could use an image to leak it. List the hosts you trust in `webImageHosts` (`example.com`, `*.example.com`, or `*`); only `https` is used, and every redirect must also lead to a listed host
-- `maxRows` caps the height (24 rows by default)
+- Size: an image is drawn at its full size in pixels, and shrunk only to fit the width of the message and the height of the screen above the prompt. `maxRows` sets a lower or higher limit on the height
 - Claude is told that its images are drawn, and in which formats, when a terminal session starts, when the plugin is reloaded or enabled, and after `/clear`, `/resume`, and every compaction
 
 `hooks/decoder.wasm` is built from `decoder/decoder.c` and the public-domain [stb](https://github.com/nothings/stb) libraries by `decoder/build.sh` (Debian packages: `clang lld wasi-libc libclang-rt-dev-wasm32 libstb-dev`). It imports nothing, so it can reach only the bytes it is handed. Run the tests with `claude plugin test plugins/inline-images`.

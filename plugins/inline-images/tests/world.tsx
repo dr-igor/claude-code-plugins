@@ -58,13 +58,17 @@ export function buildWorld(on: On, { files = {}, pages = {} }: World): Traffic {
 export async function draw(
   $: Engine,
   text: string,
-  { surface = 'terminal', columns = 104 }: { surface?: RenderSurface; columns?: number } = {},
+  {
+    surface = 'terminal',
+    columns = 104,
+    rows = 50,
+  }: { surface?: RenderSurface; columns?: number; rows?: number } = {},
 ): Promise<{ sequence: readonly string[]; images: readonly Readonly<Record<string, unknown>>[] }> {
   const ui = await $.ui.mount({
     plugin: 'inline-images',
     surface,
     component: 'AssistantMessage',
-    viewport: { columns, rows: 50 },
+    viewport: { columns, rows },
     props: { text, isFirstOfReply: true },
   })
   const [images, texts, root] = await Promise.all([

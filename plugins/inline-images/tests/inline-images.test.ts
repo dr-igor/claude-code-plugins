@@ -34,7 +34,7 @@ describe('formats', () => {
   test('an image over the byte budget is shrunk and keeps its shape', async ($, on) => {
     buildWorld(on, { files: { '/work/big.bmp': bitmap(1600, 800) } })
     const { images } = await draw($, '![Big](/work/big.bmp)')
-    expect(images[0]).toMatchObject({ columns: 96, rows: 24, source: { width: 1024, height: 512 } })
+    expect(images[0]).toMatchObject({ source: { width: 1024, height: 512 } })
   })
 
   test('images of one message share the byte budget', async ($, on) => {
@@ -63,13 +63,25 @@ describe('sizing', () => {
   test('an image is no wider than the message', async ($, on) => {
     buildWorld(on, { files: { '/work/wide.bmp': bitmap(1600, 160) } })
     const { images } = await draw($, '![Wide](/work/wide.bmp)', { columns: 44 })
-    expect(images[0]).toMatchObject({ columns: 40, rows: 2 })
+    expect(cellsOf(images[0])).toEqual({ columns: 40, rows: 2 })
+  })
+
+  test('a tall image is drawn at full size where the screen has room', async ($, on) => {
+    buildWorld(on, { files: { '/work/table.bmp': bitmap(960, 944) } })
+    const { images } = await draw($, '![Table](/work/table.bmp)', { columns: 130, rows: 70 })
+    expect(cellsOf(images[0])).toEqual({ columns: 120, rows: 59 })
+  })
+
+  test('a tall image is shrunk to be seen whole above the prompt', async ($, on) => {
+    buildWorld(on, { files: { '/work/table.bmp': bitmap(960, 944) } })
+    const { images } = await draw($, '![Table](/work/table.bmp)', { columns: 130, rows: 50 })
+    expect(cellsOf(images[0])).toEqual({ columns: 85, rows: 42 })
   })
 
   test('maxRows caps the height', { options: { maxRows: 10 } }, async ($, on) => {
     buildWorld(on, { files: { '/work/tall.bmp': bitmap(400, 800) } })
     const { images } = await draw($, '![Tall](/work/tall.bmp)')
-    expect(images[0]).toMatchObject({ columns: 10, rows: 10 })
+    expect(cellsOf(images[0])).toEqual({ columns: 10, rows: 10 })
   })
 })
 
@@ -264,4 +276,8 @@ function recordNotes(on: On): string[] {
 function pixelsOf(source: unknown): Uint8Array {
   const isPixels = typeof source === 'object' && source !== null && 'rgba' in source
   return isPixels && typeof source.rgba === 'string' ? decodeBase64(source.rgba) : new Uint8Array()
+}
+
+function cellsOf(image: Readonly<Record<string, unknown>> | undefined) {
+  return { columns: image?.columns, rows: image?.rows }
 }
